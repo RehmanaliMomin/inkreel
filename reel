@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# inkreel command line. Every step works on one reel: a folder reels/<id>/ with storyboard.md, voice.json and scene.js.
+#   ./reel new <id>                 start a reel from the templates in docs/templates/
+#   ./reel voice <id>               voice lines -> build/<id>/voice/*.wav + build/<id>/voice.js (spoken lengths)
+#   ./reel qa <id>                  Whisper reads the voice back; flags lines that do not match (optional, needs whisper)
+#   ./reel check <id>               scene loads, cues are complete, every voice line is placed exactly once
+#   ./reel stills <id> t1 t2 ...    PNG frames at those seconds + a contact sheet -> review/<id>/ (the review loop)
+#   ./reel preview <id>             open the reel in your browser, playing in real time
+#   ./reel build <id>               music + sound effects + mix + video -> out/<id>.mp4
+# env: PY=<python> (default .venv/bin/python, else python3), WORKERS=4 Chrome processes, CRF=18, THEME=<theme>
+set -euo pipefail
+cd "$(dirname "$0")"
+ROOT=$PWD
+PY=${PY:-$([ -x .venv/bin/python ] && echo .venv/bin/python || echo python3)}
+cmd=${1:-help}; id=${2:-}
+need_id() { [ -n "$id" ] || { echo "usage: ./reel $cmd <id>"; exit 2; }; [ "$cmd" = new ] || [ -d "reels/$id" ] || { echo "no reels/$id"; exit 2; }; }
+render() { (cd engine && REEL=$id node render.mjs . "$@"); }
+
+case $cmd in
+  new)
+    need_id; [ -e "reels/$id" ] && { echo "reels/$id already exists"; exit 2; }
+    mkdir -p "reels/$id" && cp docs/templates/storyboard.md docs/templates/voice.json docs/templates/scene.js "reels/$id/"
+    echo "reels/$id created. Fill in storyboard.md first, then voice.json, then scene.js." ;;
+  voice) need_id; "$PY" audio/tts.py "$id" ;;
+  qa)    need_id; "$PY" audio/qa.py "$id" ;;
+  check)
+    need_id; mkdir -p "build/$id"
+    render cues "$ROOT/build/$id/cues.json"
+    "$PY" - "$id" <<'PYEOF'
+import json, sys, pathlib
+rid = sys.argv[1]; b = pathlib.Path("build") / rid
+cues = json.loads((b / "cues.json").read_text())
+missing = [k for k in ("dur", "arp", "melody", "build", "twist", "twist_end", "resolve") if k not in cues]
+spec = json.loads((pathlib.Path("reels") / rid / "voice.json").read_text())
+keys = [l["key"] for l in spec["lines"]]; placed = cues.get("voice", {})
+errs = [f"cues missing {missing}"] if missing else []
+errs += [f"voice line '{k}' is not placed (add it to voiceTimes)" for k in keys if k not in placed]
+errs += [f"cue voice key '{k}' has no line in voice.json" for k in placed if k not in keys]
+if not (b / "voice.js").exists(): errs.append("no build/%s/voice.js yet: run ./reel voice %s" % (rid, rid))
+print("\n".join(errs) if errs else f"{rid}: ok, {cues['dur']} s, {len(keys)} voice lines placed")
+sys.exit(1 if errs else 0)
+PYEOF
+    ;;
+  stills)
+    need_id; shift 2; [ $# -gt 0 ] || { echo "usage: ./reel stills <id> t1 t2 ..."; exit 2; }
+    rm -rf "review/$id"; render frames "$ROOT/review/$id" "$@"
+    # contact sheet in time order (6 per row), for a quick look at the whole reel
+    for t in "$@"; do echo "file '$ROOT/review/$id/t$t.png'"; done > "review/$id/list.txt"
+    ffmpeg -y -loglevel error -f concat -safe 0 -i "review/$id/list.txt" -vf "scale=360:-1,tile=6x$(( ($# + 5) / 6 ))" -frames:v 1 "review/$id/sheet.png"
+    rm -f "review/$id/list.txt"; echo "stills in review/$id/ (sheet.png = all of them in order)" ;;
+  preview)
+    need_id; url="file://$ROOT/engine/index.html?reel=$id${THEME:+&theme=$THEME}"
+    (command -v open >/dev/null && open "$url") || (command -v xdg-open >/dev/null && xdg-open "$url") || echo "$url" ;;
+  build)
+    need_id; B="build/$id"; mkdir -p "$B" out
+    [ -f "$B/voice.js" ] || { echo "run ./reel voice $id first"; exit 2; }
+    "$0" check "$id"
+    "$PY" audio/compose.py "$id"
+    rm -f "$B/sfx.wav"
+    if grep -q "sfx:" "reels/$id/scene.js"; then render activity "$ROOT/$B/activity.json"; "$PY" audio/sfx.py "$id"; fi
+    "$PY" audio/mix.py "$id"
+    (cd engine && REEL=$id WORKERS=${WORKERS:-4} CRF=${CRF:-18} node render.mjs . video "$ROOT/$B/video.mp4")
+    ffmpeg -y -loglevel error -i "$B/video.mp4" -i "$B/mix.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 \
+      -shortest -movflags +faststart "out/$id.mp4"
+    rm -f "$B/video.mp4"
+    echo "out/$id.mp4 $(ffprobe -v error -show_entries format=duration -of csv=p=0 "out/$id.mp4") s" ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

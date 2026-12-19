@@ -1,0 +1,19 @@
+{
+  "engine": "edge",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+5%",
+  "lang": "en",
+  "numbers": { "twenty-three": "23", "twenty-two": "22", "three hundred sixty-five": "365", "two hundred fifty-three": "253",
+               "fifty point seven percent": "50.7%", "seventy": "70", "ninety-nine point nine percent": "99.9%" },
+  "lines": [
+    { "key": "hook",  "screen": "23 people in a room. do two share a birthday?", "say": "Twenty-three people in a room. Do two share a birthday?" },
+    { "key": "c1",    "screen": "365 days, 23 people. feels unlikely.",          "say": "Three hundred sixty-five days. Twenty-three people. Feels unlikely." },
+    { "key": "c2",    "screen": "but don't count people. count pairs.",          "say": "But don't count people. Count pairs." },
+    { "key": "c3",    "screen": "23 people make 253 pairs.",                     "say": "Twenty-three people make two hundred fifty-three pairs." },
+    { "key": "twist", "screen": "odds of a shared birthday: 50.7%.",             "say": "The odds of a shared birthday? Fifty point seven percent." },
+    { "key": "c4",    "screen": "at 70 people: 99.9%.",                          "say": "At seventy people: ninety-nine point nine percent." },
+    { "key": "tip",   "screen": "when odds feel tiny, count the pairs.",         "say": "When the odds feel tiny, count the pairs." },
+    { "key": "end",   "screen": "pairs grow faster than people.",                "say": "Pairs grow faster than people." },
+    { "key": "send",  "screen": "send this to someone with 22 coworkers.",       "say": "Send this to someone with twenty-two coworkers." }
+  ]
+}

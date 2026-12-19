@@ -1,0 +1,13 @@
+{
+  "name": "inkreel",
+  "private": true,
+  "description": "Hand-drawn explainer reels that a coding agent writes as code: canvas scenes, voice, original music, one command to render.",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "puppeteer-core": "^25.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

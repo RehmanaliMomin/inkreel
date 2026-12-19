@@ -1,0 +1,18 @@
+{
+  "engine": "edge",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+5%",
+  "lang": "en",
+  "numbers": { "one percent": "1%", "thirty-seven": "37", "three hundred sixty-five": "365", "one point zero one": "1.01", "day one": "day 1" },
+  "lines": [
+    { "key": "hook",  "screen": "1% better every day. for a year.",         "say": "One percent better, every day. For a year." },
+    { "key": "c1",    "screen": "day 1: you × 1.01.",                       "say": "Day one: you, times one point zero one." },
+    { "key": "c2",    "screen": "do it 365 days in a row.",                 "say": "Do it three hundred sixty-five days in a row." },
+    { "key": "c3",    "screen": "for months, it barely moves.",             "say": "For months, it barely moves." },
+    { "key": "twist", "screen": "then: 37× better.",                        "say": "Then: thirty-seven times better." },
+    { "key": "c4",    "screen": "1% worse every day: almost zero.",         "say": "One percent worse every day? Almost zero." },
+    { "key": "tip",   "screen": "pick a tiny habit. keep the streak.",      "say": "Pick a tiny habit. Keep the streak." },
+    { "key": "end",   "screen": "small wins compound.",                     "say": "Small wins... compound." },
+    { "key": "send",  "screen": "send this to a friend starting something.", "say": "Send this to a friend who is starting something." }
+  ]
+}

@@ -1,0 +1,6 @@
+numpy
+scipy
+soundfile
+mido
+edge-tts
+# optional, for ./reel qa (pick one): mlx-whisper (Apple silicon) or faster-whisper

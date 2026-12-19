@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>inkreel</title>
+<style>html,body{margin:0;background:#222}canvas{display:block;margin:0 auto;height:100vh;width:auto}</style>
+</head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="brand.js"></script>
+<script src="core.js"></script>
+<script src="templates/dots.js"></script>
+<script src="templates/lines.js"></script>
+<script src="templates/scale.js"></script>
+<script src="templates/flow.js"></script>
+<script src="templates/tree.js"></script>
+<script src="templates/clock.js"></script>
+<script>
+// Loads one reel: ?reel=<id> (a folder in reels/), ?theme=light, ?t=12 to start there.
+// #render: the renderer drives __seek(t). Otherwise the reel plays in real time; click to pause.
+const params = new URLSearchParams(location.search), reelId = params.get('reel') || 'compound-one-percent';
+const addScript = (src, optional) => new Promise((ok, fail) => {
+  const s = document.createElement('script'); s.src = src; s.onload = ok;
+  s.onerror = () => (optional ? ok() : fail(new Error('missing ' + src))); document.body.appendChild(s);
+});
+// 1. optional bundled font  2. optional voice timings (build/<id>/voice.js, from audio/tts.py)  3. the scene, which reads VOICE
+const loadFont = (src, weight) => new FontFace('InkHand', `url(${src})`, { weight }).load().then(f => (document.fonts.add(f), true), () => false);
+window.__ready = Promise.all([loadFont('fonts/hand.ttf', 'normal'), loadFont('fonts/hand-bold.ttf', 'bold')])
+  .then(([reg, bold]) => { if (reg || bold) HAND = `InkHand, ${HAND}`; })
+  .then(() => addScript(`../build/${reelId}/voice.js`, true))
+  .then(() => addScript(`../reels/${reelId}/scene.js`, false))
+  .then(async () => {
+    await document.fonts.load(`bold 40px ${HAND}`); await document.fonts.load(`40px ${HAND}`); await document.fonts.ready;
+    document.title = SCENE.name; window.__duration = SCENE.duration; window.__seek = async t => { SCENE.draw(t); };
+    SCENE.draw(0);
+  });
+
+if (location.hash !== '#render') {
+  let start = performance.now() - (+params.get('t') || 0) * 1000, paused = false, pt = 0;
+  cv.onclick = () => { paused = !paused; if (!paused) start = performance.now() - pt * 1000; };
+  const loop = now => { if (!paused) { pt = ((now - start) / 1000) % SCENE.duration; SCENE.draw(pt); } requestAnimationFrame(loop); };
+  window.__ready.then(() => requestAnimationFrame(loop));
+}
+</script></body></html>

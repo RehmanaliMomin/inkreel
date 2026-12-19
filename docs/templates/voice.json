@@ -1,0 +1,16 @@
+{
+  "engine": "edge",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+5%",
+  "lang": "en",
+  "numbers": {},
+  "lines": [
+    { "key": "hook",  "screen": "a hook line. with a twist?",   "say": "A hook line. With a twist?" },
+    { "key": "c1",    "screen": "the first point.",             "say": "The first point." },
+    { "key": "c2",    "screen": "the second point.",            "say": "The second point." },
+    { "key": "twist", "screen": "the surprise: 42.",            "say": "The surprise: forty-two." },
+    { "key": "tip",   "screen": "what to do about it.",         "say": "What to do about it." },
+    { "key": "end",   "screen": "the payoff line.",             "say": "The payoff line." },
+    { "key": "send",  "screen": "send this to someone who…",    "say": "Send this to someone who needs it." }
+  ]
+}

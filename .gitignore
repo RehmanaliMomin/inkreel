@@ -1,0 +1,12 @@
+.dashboard/
+node_modules/
+.venv/
+build/
+out/
+review/
+*.pyc
+__pycache__/
+.DS_Store
+assets/*.sf2
+assets/*.sf3
+engine/fonts/
