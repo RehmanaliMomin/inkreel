@@ -6,7 +6,9 @@ You give Claude Code (or Codex, Cursor, any agent that reads `AGENTS.md`) a topi
 facts, the voice lines and one canvas scene. inkreel turns that into a finished 1080x1920 MP4 with a voiceover, original
 music and sound effects. No video editor, no stock footage, no music licensing.
 
-<!-- TODO: add a GIF or two of out/compound-one-percent.mp4 and out/birthday-paradox.mp4 here -->
+<p align="center"><img src="docs/media/demo.gif" width="600" alt="The two example reels, compound-one-percent and birthday-paradox, playing side by side at 2x speed"></p>
+
+<p align="center"><sub>The two example reels in <code>reels/</code>, at 2x speed, no sound. <code>./reel build &lt;id&gt;</code> makes the full MP4 with voice and music.</sub></p>
 
 ## Why it works well with agents
 - **One scene file per reel.** `draw(t)` paints the whole frame for time `t`. Any frame renders on its own, so the agent checks its work with stills in under a second.
